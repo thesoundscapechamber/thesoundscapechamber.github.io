@@ -641,6 +641,15 @@ body.dv-passage .content{pointer-events:none;}
 .player-overlay.open .player,.player-overlay.open .player-footer{animation:dv-editorial 1.5s .45s ease both;}
 @keyframes dv-editorial{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.chamber,.content.dv-selecting .playlist,.content.dv-selecting .title-area{transition:none!important;}.player-overlay.open *{animation:none!important;}}
+/* Single-stage fades, without nested animation. */
+.chamber{transition:opacity .7s ease;}
+.content.dv-selecting .playlist:not(.dv-selected),.content.dv-selecting .title-area{opacity:1;}
+.playlist.active{transform:none;}
+.player-overlay,.password-overlay,.confirmation-overlay{transition:opacity .7s ease,visibility 0s linear .7s;}
+.player-overlay.open,.password-overlay.open,.confirmation-overlay.open{transition:opacity .7s ease,visibility 0s;}
+.player-overlay .player-container,.password-overlay .password-window,.confirmation-overlay .confirmation-window{opacity:1;transition:none;}
+.player-overlay.open *{animation:none!important;}
+@media(prefers-reduced-motion:reduce){.chamber,.player-overlay,.password-overlay,.confirmation-overlay{transition:none!important;}}
 </style>
 </head>
 
@@ -873,10 +882,10 @@ playlists.forEach(function(playlist) {
 
         const playlistId = playlist.dataset.playlist;
         if(content.classList.contains("dv-selecting")) return;
-        content.classList.add("dv-selecting"); playlist.classList.add("dv-selected");
-        const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+        content.classList.add("dv-selecting"); document.body.classList.add("dv-passage");
+        const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750;
         setTimeout(function(){
-        content.classList.remove("dv-selecting"); playlist.classList.remove("dv-selected");
+        content.classList.remove("dv-selecting");
         if (playlist.classList.contains("unlocked")) {
             openPlayer(playlistId);
             return;
@@ -1026,8 +1035,7 @@ function closePlayer() {
     });
 
     document.getElementById("spotifyOpen").removeAttribute("href");
-    document.getElementById("playerNarrative").textContent = "";
-    document.getElementById("playerDedication").textContent = "";
+
     playerOpen = false;
 
 }
@@ -1134,7 +1142,7 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
 <script>
 (()=>{
  const body=document.body, overlays=[...document.querySelectorAll('.player-overlay,.password-overlay,.confirmation-overlay')];
- function sync(){body.classList.toggle('dv-passage',overlays.some(e=>e.classList.contains('open')));}
+ let timer; function sync(){clearTimeout(timer); if(overlays.some(e=>e.classList.contains('open')) || document.querySelector('.dv-selecting')) body.classList.add('dv-passage'); else timer=setTimeout(()=>{if(!overlays.some(e=>e.classList.contains('open')))body.classList.remove('dv-passage');},800);}
  for(const el of overlays)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']});
  sync();
 })();
