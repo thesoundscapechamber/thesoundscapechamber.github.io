@@ -611,8 +611,14 @@ body:has(.title-button:hover) .chamber-logo {
     max-height: 450px;
 }
 
-#dv-spectral-fluid {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;opacity:.12;}
+#dv-spectral-fluid {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;opacity:.105;}
 @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#dv-spectral-fluid{display:none!important;}}
+
+/* Minimal black chamber */
+.title-area {animation:dv-arrival 4s ease both;}
+@keyframes dv-arrival {from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.title-area{animation:none;} .title-button,.playlist{filter:none!important;}}
+
 </style>
 </head>
 
@@ -885,9 +891,9 @@ passwordForm.addEventListener("submit", async function(event) {
         });
         if (response.ok) result = await response.json();
         passwordError.textContent = response.status === 429 ? "Wait before whispering again." : "It has heard you.";
-        if (response.status === 403 || response.status >= 500) passwordError.textContent = "The gate is temporarily silent.";
+        if (response.status === 403 || response.status >= 500) passwordError.textContent = "An error occurred. Please try again.";
     } catch {
-        passwordError.textContent = "The gate is temporarily silent.";
+        passwordError.textContent = "An error occurred. Please try again.";
     } finally { submit.disabled = false; }
     if (selectedPlaylist !== target) return;
     if (result && typeof result.url === "string" && /^https:\/\/open\.spotify\.com\/embed\/playlist\/[A-Za-z0-9]+\?theme=0(?:&locale=en)?$/.test(result.url)) {
@@ -1082,5 +1088,19 @@ window.addEventListener('pointerdown',e=>{if(ready&&mq.matches&&e.pointerType===
 window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage({type:'mousemove',x:e.clientX,y:e.clientY});},{passive:true});
 })();
 </script>
+
+<script>
+(()=>{
+ const body=document.body, motion=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+ const player=document.getElementById('playerOverlay'), confirm=document.getElementById('confirmationOverlay'), pass=document.getElementById('passwordOverlay');
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('width','0');svg.setAttribute('height','0');svg.style.position='absolute';svg.setAttribute('aria-hidden','true');svg.innerHTML='<filter id="dv-refraction" x="-25%" y="-50%" width="150%" height="200%"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter>';body.append(svg);
+ const map=svg.querySelector('feDisplacementMap');let target=null,scale=0,wanted=0,raf=0;
+ function animate(){scale+=(wanted-scale)*.12;map.setAttribute('scale',scale.toFixed(2));if(Math.abs(wanted-scale)>.025){raf=requestAnimationFrame(animate);}else{raf=0;if(!wanted&&target){target.style.filter='';target=null;}}}
+ function reset(){wanted=0;if(target&&!raf)raf=requestAnimationFrame(animate);}
+ window.addEventListener('pointermove',e=>{if(!motion.matches||e.pointerType!=='mouse'||player.classList.contains('open')||pass.classList.contains('open')||confirm.classList.contains('open')){reset();return;}const el=e.target.closest?.('.title-button,.playlist');if(el!==target){if(target)target.style.filter='';target=el;scale=0;}if(target){target.style.filter='url(#dv-refraction)';wanted=1.65;if(!raf)raf=requestAnimationFrame(animate);}else reset();},{passive:true});
+ window.addEventListener('blur',reset);document.addEventListener('pointerleave',reset);motion.addEventListener('change',reset);
+})();
+</script>
+
 </body>
 </html>
