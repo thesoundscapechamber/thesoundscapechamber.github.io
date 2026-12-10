@@ -561,24 +561,24 @@ body:has(.title-button:hover) .chamber-logo {
 
             <div class="playlist-list-inner">
 
-                <button class="playlist" type="button" data-playlist="midnight">
-                    Silent Hill Radio<span class="locked-label">[Locked]</span>
-                </button>
-
                 <button class="playlist" type="button" data-playlist="expedition">
-                    Expedition to Soul Cairn<span class="locked-label">[Locked]</span>
+                    Eclipse<span class="locked-label">[Locked]</span>
                 </button>
 
                 <button class="playlist" type="button" data-playlist="elder-scrolls">
-                    Winds of the Rift<span class="locked-label">[Locked]</span>
+                    Nirn<span class="locked-label">[Locked]</span>
                 </button>
-                
-                <button class="playlist" type="button" data-playlist="luck">
-                    Luck and Skill<span class="locked-label">[Locked]</span>
-                </button>
-                
+
                 <button class="playlist" type="button" data-playlist="wanderer">
-                    Wanderer's Solace<span class="locked-label">[Locked]</span>
+                    Windfall<span class="locked-label">[Locked]</span>
+                </button>
+
+                <button class="playlist" type="button" data-playlist="luck">
+                    Novessa<span class="locked-label">[Locked]</span>
+                </button>
+
+                <button class="playlist" type="button" data-playlist="midnight">
+                    Haze<span class="locked-label">[Locked]</span>
                 </button>
 
             </div>
@@ -709,47 +709,8 @@ const passwordClose = document.getElementById("passwordClose");
 const confirmationOverlay = document.getElementById("confirmationOverlay");
 const confirmationSubmit = document.getElementById("confirmationSubmit");
 
-const playlistPasswords = {
-
-    /*
-    Aliquando interrogaberis.
-    Cum caecus in tenebris fueris et oculi in vultu tuo defuerint,
-    angelus super corpus tuum aderit.
-
-    Te interrogabit.
-    Quid egisti... cum anima tua?
-    */
-
-    midnight: "LIGHT",
-
-    expedition: "DEVOURS",
-
-    "elder-scrolls": "MORTALS",
-    
-    luck: "UNTIL",
-        
-    wanderer: "DUST"
-
-}; /* THE ABYSS WILL GAZE BACK INTO YOU */
-
-const playlistLinks = {
-
-    midnight:
-        "https://open.spotify.com/embed/playlist/0K8OkZr5V7UmlDBiLYecK4?utm_source=generator&theme=0",
-
-    expedition:
-        "https://open.spotify.com/embed/playlist/4gTGYgvB0w9jH1ijqYYuEl?utm_source=generator&theme=0",
-
-    "elder-scrolls":
-        "https://open.spotify.com/embed/playlist/4EVX0L5RWfdttGAHMNilsT?utm_source=generator&theme=0",
-    
-    luck:
-        "https://open.spotify.com/embed/playlist/3DyudD3xGduaWsmNSEFjyr?utm_source=generator&theme=0",
-        
-    wanderer:
-        "https://open.spotify.com/embed/playlist/2CjTB7TRMcLwaPsVQVGSc9?utm_source=generator&theme=0"
-
-};
+const WORKER_URL = "https://gatekeeper.tzr4jr7rnp.workers.dev/";
+const playlistLinks = Object.create(null);
 
 let selectedPlaylist = null;
 let pendingPlaylistId = null;
@@ -791,7 +752,7 @@ playlists.forEach(function(playlist) {
 
 });
 
-passwordForm.addEventListener("submit", function(event) {
+passwordForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
@@ -799,7 +760,25 @@ passwordForm.addEventListener("submit", function(event) {
 
     const playlistId = selectedPlaylist.dataset.playlist;
 
-    if (passwordInput.value === playlistPasswords[playlistId]) {
+    const target = selectedPlaylist;
+    const submit = passwordForm.querySelector('button[type="submit"]');
+    if (submit.disabled) return;
+    submit.disabled = true;
+    let result = null;
+    try {
+        const response = await fetch(WORKER_URL, {
+            method: "POST", headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({playlist: playlistId, password: passwordInput.value})
+        });
+        if (response.ok) result = await response.json();
+        passwordError.textContent = response.status === 429 ? "Wait before whispering again." : "It has heard you.";
+        if (response.status === 403 || response.status >= 500) passwordError.textContent = "The gate is temporarily silent.";
+    } catch {
+        passwordError.textContent = "The gate is temporarily silent.";
+    } finally { submit.disabled = false; }
+    if (selectedPlaylist !== target) return;
+    if (result && typeof result.url === "string" && /^https:\/\/open\.spotify\.com\/embed\/playlist\/[A-Za-z0-9]+\?theme=0$/.test(result.url)) {
+        playlistLinks[playlistId] = result.url;
 
         const label = selectedPlaylist.querySelector(".locked-label");
 
