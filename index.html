@@ -12,25 +12,6 @@
 
 <style>
 
-.signature {
-    position: fixed;
-    bottom: 18px;
-    left: 22px;
-    font-family: 'Libre Baskerville', serif;
-    font-size: 11px;
-    color: #555;
-    opacity: 0.5;
-    letter-spacing: 1px;
-    z-index: 100;
-    pointer-events: none;
-}
-
-.signature img {
-    width: 35px;
-    height: auto;
-    display: block;
-}
-
 * {
     margin: 0;
     padding: 0;
@@ -242,8 +223,8 @@ body:has(.title-button:hover) .chamber-logo {
     height: auto;
     max-height: calc(100vh - 60px);
     overflow-y: auto;
-    background: #0b0b0b;
-    border: 1px solid #252525;
+    background: #000000;
+    border: 1px solid #0A0A0A;
     border-radius: 2px;
     opacity: 0;
 
@@ -273,14 +254,32 @@ body:has(.title-button:hover) .chamber-logo {
     text-align: center;
     font: inherit;
     font-size: 20px;
-    color: #c5bfb5;
+    color: #FFFFFF;
+}
+.player-description {
+    padding: 0 24px 22px;
+    text-align: center;
+    font: inherit;
+    color: #FFFFFF;
+}
+.player-description p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    font-style: italic;
+}
+.player-description .player-dedication {
+    margin-top: 10px;
+    font-size: 11px;
+    font-style: normal;
+    color: #808080;
 }
 .player-footer {
     padding: 16px 12px;
     text-align: center;
 }
 .player-footer a {
-    color: #a39b8e;
+    color: #FFFFFF;
     font: inherit;
     font-size: 13px;
     font-style: italic;
@@ -566,10 +565,6 @@ body:has(.title-button:hover) .chamber-logo {
 </head>
 
 <body>
-<div class="signature">
-    <img src="https://i0.wp.com/damavelata.com/wp-content/uploads/2026/12/Novo-Projeto171.png?resize=150%2C150&amp;ssl=1" alt="">
-</div>
-
 <img
     src="https://static.tumblr.com/anch44y/gnZtoed4t/tscsigil_2_.png"
     class="chamber-logo"
@@ -642,6 +637,10 @@ body:has(.title-button:hover) .chamber-logo {
     >
 
         <h2 class="player-heading" id="playerHeading"></h2>
+        <div class="player-description">
+            <p id="playerNarrative"></p>
+            <p class="player-dedication" id="playerDedication"></p>
+        </div>
         <iframe
             class="player"
             id="spotifyPlayer"
@@ -653,7 +652,7 @@ body:has(.title-button:hover) .chamber-logo {
             loading="lazy"
             title="Spotify playlist"
         ></iframe>
-        <div class="player-footer"><a id="spotifyOpen" target="_blank" rel="noopener noreferrer">Take this soundscape with you. <span aria-hidden="true">&#8599;</span></a></div>
+        <div class="player-footer"><a id="spotifyOpen" aria-label="You can keep this. Open playlist on Spotify (new tab)" target="_blank" rel="noopener noreferrer">You can keep this. <span aria-hidden="true">&#8599;</span></a></div>
 
     </div>
 
@@ -751,6 +750,28 @@ const confirmationSubmit = document.getElementById("confirmationSubmit");
 
 const WORKER_URL = "https://gatekeeper.tzr4jr7rnp.workers.dev/";
 const playlistLinks = Object.create(null);
+const playlistDescriptions = {
+    "expedition": [
+        "The boat is waiting. I know a place beyond the mountains where the mist never ends. We have all the time in the world.",
+        "Inspired by the Volkihar questline."
+    ],
+    "elder-scrolls": [
+        "Let your attention wander with the wind, through the trees and towards the distant mountains.",
+        "In reverence for the landscapes of Nirn."
+    ],
+    "wanderer": [
+        "All around us lies a forest slowly surrendering to the night. I was hoping you would find your way here.",
+        "An ode to the Earth and its travellers."
+    ],
+    "luck": [
+        "Somewhere in the world, a telephone is ringing. Tonight's assignment concerns a rather unconventional interpretation of reality.",
+        "For dead spies."
+    ],
+    "midnight": [
+        "The radio has been making strange noises again...",
+        "Inspired by Silent Hill."
+    ]
+};
 
 let selectedPlaylist = null;
 let pendingPlaylistId = null;
@@ -883,6 +904,10 @@ function openPlayer(playlistId) {
 
     if (!link) return;
 
+    const description = playlistDescriptions[playlistId];
+    if (!description) return;
+    document.getElementById("playerNarrative").textContent = description[0];
+    document.getElementById("playerDedication").textContent = description[1];
     spotifyPlayer.src = link;
 
     playerOverlay.classList.add("open");
@@ -914,6 +939,8 @@ function closePlayer() {
     });
 
     document.getElementById("spotifyOpen").removeAttribute("href");
+    document.getElementById("playerNarrative").textContent = "";
+    document.getElementById("playerDedication").textContent = "";
     playerOpen = false;
 
 }
