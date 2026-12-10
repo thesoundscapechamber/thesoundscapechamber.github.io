@@ -619,6 +619,28 @@ body:has(.title-button:hover) .chamber-logo {
 @keyframes dv-arrival {from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}
 @media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.title-area{animation:none;} .title-button,.playlist{filter:none!important;}}
 
+
+/* Editorial / optical refinement */
+.title-button,.playlist{color:#242424;letter-spacing:.5px;}
+.playlist{margin-bottom:19px;}
+.title-button:hover,.playlist:hover,.title-button:focus-visible,.playlist:focus-visible{color:#fff;letter-spacing:3px;text-shadow:none;}
+.chamber{transition:opacity 1.2s ease;}
+body.dv-passage .chamber{opacity:0;pointer-events:none;}
+body.dv-passage .content{pointer-events:none;}
+.playlist.dv-selected{color:#eee;}
+.content.dv-selecting .playlist:not(.dv-selected),.content.dv-selecting .title-area{opacity:0;transition:opacity .55s ease;}
+.player-overlay,.password-overlay,.confirmation-overlay{background:#000;}
+.player-container{border:0;}
+.player-heading{font-size:32px;letter-spacing:2px;color:#ccc;padding:10px 12px 20px;}
+.player-movement{font-size:12px;letter-spacing:4px;color:#888;text-align:center;padding-top:20px;}
+.player-heading::after{content:"";display:block;width:28px;height:1px;background:#383838;margin:22px auto 0;}
+.player-description{max-width:460px;margin:auto;padding:0 24px 28px;color:#aaa;}
+.player-description p{line-height:1.9;}
+.player-description .player-dedication{font-size:13px;font-style:italic;color:#888;margin-top:16px;}
+.player-overlay.open .player-heading,.player-overlay.open .player-movement,.player-overlay.open .player-description{animation:dv-editorial 1.3s ease both;}
+.player-overlay.open .player,.player-overlay.open .player-footer{animation:dv-editorial 1.5s .45s ease both;}
+@keyframes dv-editorial{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.chamber,.content.dv-selecting .playlist,.content.dv-selecting .title-area{transition:none!important;}.player-overlay.open *{animation:none!important;}}
 </style>
 </head>
 
@@ -694,6 +716,7 @@ body:has(.title-button:hover) .chamber-logo {
         aria-labelledby="playerHeading"
     >
 
+        <div class="player-movement" id="playerMovement" aria-hidden="true"></div>
         <h2 class="player-heading" id="playerHeading"></h2>
         <div class="player-description">
             <p id="playerNarrative"></p>
@@ -849,7 +872,11 @@ playlists.forEach(function(playlist) {
     playlist.addEventListener("click", function() {
 
         const playlistId = playlist.dataset.playlist;
-
+        if(content.classList.contains("dv-selecting")) return;
+        content.classList.add("dv-selecting"); playlist.classList.add("dv-selected");
+        const delay = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650;
+        setTimeout(function(){
+        content.classList.remove("dv-selecting"); playlist.classList.remove("dv-selected");
         if (playlist.classList.contains("unlocked")) {
             openPlayer(playlistId);
             return;
@@ -866,6 +893,7 @@ playlists.forEach(function(playlist) {
         setTimeout(function() {
             passwordInput.focus();
         }, 400);
+        }, delay);
 
     });
 
@@ -980,6 +1008,7 @@ function openPlayer(playlistId) {
     });
 
     document.getElementById("playerHeading").textContent = playlist.textContent.trim();
+    document.getElementById("playerMovement").textContent = ["I","II","III","IV","V"][Array.from(playlists).indexOf(playlist)] || "";
     document.getElementById("spotifyOpen").href = link.replace("/embed/playlist/", "/playlist/").split("?")[0];
     playlist.classList.add("active");
 
@@ -1102,5 +1131,13 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
 })();
 </script>
 
+<script>
+(()=>{
+ const body=document.body, overlays=[...document.querySelectorAll('.player-overlay,.password-overlay,.confirmation-overlay')];
+ function sync(){body.classList.toggle('dv-passage',overlays.some(e=>e.classList.contains('open')));}
+ for(const el of overlays)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:['class']});
+ sync();
+})();
+</script>
 </body>
 </html>
