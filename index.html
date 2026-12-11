@@ -633,13 +633,8 @@ body:has(.title-button:hover) .chamber-logo {
     -webkit-backdrop-filter: blur(.8px) brightness(.95);
     pointer-events: none; transform: translate(-50%, -50%);
     z-index: 2147483647; visibility: hidden;
-    animation: dv-orbit-breathe 4s ease-in-out infinite;
+    box-shadow: inset 0 0 1px 1px #777, 0 0 3px #7775;
 }
-@keyframes dv-orbit-breathe {
-    0%,100% { box-shadow: 0 0 3px rgba(180,180,180,.25), inset 0 0 2px rgba(180,180,180,.18); }
-    50% { box-shadow: 0 0 7px rgba(180,180,180,.45), inset 0 0 3px rgba(180,180,180,.35); }
-}
-@media (prefers-reduced-motion:reduce) { #dv-orbit-cursor { animation: none; box-shadow: 0 0 3px rgba(180,180,180,.25), inset 0 0 2px rgba(180,180,180,.18); } }
 </style>
 </head>
 
