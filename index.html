@@ -623,9 +623,23 @@ body:has(.title-button:hover) .chamber-logo {
     html {
     filter: grayscale(100%) !important;
 }
-html, body, * {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Ccircle cx='4' cy='4' r='1.5' fill='%230a0a0a'/%3E%3C/svg%3E") 4 4, auto !important;
+@media (hover:hover) and (pointer:fine) {
+    html, body, * { cursor: none !important; }
 }
+#dv-orbit-cursor {
+    position: fixed; width: 9px; height: 9px; box-sizing: border-box;
+    border: none; border-radius: 50%; background: transparent;
+    backdrop-filter: blur(.8px) brightness(.95);
+    -webkit-backdrop-filter: blur(.8px) brightness(.95);
+    pointer-events: none; transform: translate(-50%, -50%);
+    z-index: 2147483647; visibility: hidden;
+    animation: dv-orbit-breathe 4s ease-in-out infinite;
+}
+@keyframes dv-orbit-breathe {
+    0%,100% { box-shadow: 0 0 3px rgba(180,180,180,.25), inset 0 0 2px rgba(180,180,180,.18); }
+    50% { box-shadow: 0 0 7px rgba(180,180,180,.45), inset 0 0 3px rgba(180,180,180,.35); }
+}
+@media (prefers-reduced-motion:reduce) { #dv-orbit-cursor { animation: none; box-shadow: 0 0 3px rgba(180,180,180,.25), inset 0 0 2px rgba(180,180,180,.18); } }
 </style>
 </head>
 
@@ -1105,6 +1119,27 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
  function reset(){wanted=0;if(target&&!raf)raf=requestAnimationFrame(animate);}
  window.addEventListener('pointermove',e=>{if(!motion.matches||e.pointerType!=='mouse'||player.classList.contains('open')||pass.classList.contains('open')||confirm.classList.contains('open')){reset();return;}const el=e.target.closest?.('.title-button,.playlist');if(el!==target){if(target)target.style.filter='';target=el;scale=0;}if(target){target.style.filter='url(#dv-refraction)';wanted=1.65;if(!raf)raf=requestAnimationFrame(animate);}else reset();},{passive:true});
  window.addEventListener('blur',reset);document.addEventListener('pointerleave',reset);motion.addEventListener('change',reset);
+})();
+</script>
+
+<script>
+(() => {
+    const fine = matchMedia('(hover:hover) and (pointer:fine)');
+    const lens = document.createElement('div');
+    lens.id = 'dv-orbit-cursor';
+    lens.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(lens);
+    const hide = () => { lens.style.visibility = 'hidden'; };
+    window.addEventListener('pointermove', e => {
+        if (!fine.matches || e.pointerType !== 'mouse') { hide(); return; }
+        const r = document.documentElement.getBoundingClientRect();
+        lens.style.left = (e.clientX - r.left) + 'px';
+        lens.style.top = (e.clientY - r.top) + 'px';
+        lens.style.visibility = 'visible';
+    }, {passive:true});
+    document.documentElement.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    fine.addEventListener('change', hide);
 })();
 </script>
 
