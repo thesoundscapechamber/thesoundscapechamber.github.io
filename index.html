@@ -1316,7 +1316,7 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
  mirror.className='dv-mirror-signature'; mirror.setAttribute('aria-hidden','true');
  const img=new Image(); img.src=logo.src; img.alt='';
  const name=document.createElement('span'); name.textContent='DAMA VELATA';
- mirror.append(img,name); logo.after(mirror);
+ mirror.append(img,name); // logo.after(mirror);
  const hide=()=>mirror.classList.remove('visible');
  window.addEventListener('pointermove',e=>{
   const r=logo.getBoundingClientRect();
