@@ -84,7 +84,7 @@ body {
 
 .chamber-logo {
     position: fixed;
-    width: 170px;
+    width: 210px;
     height: auto;
     left: 50%;
     top: 50%;
@@ -97,7 +97,7 @@ body {
 }
 
 body:has(.title-button:hover) .chamber-logo {
-    opacity: 0.75;
+    opacity: 0.25;
 }
 
 .playlist-list {
@@ -645,6 +645,32 @@ body:has(.title-button:hover) .chamber-logo {
 @media (prefers-reduced-motion: reduce) {
     .dv-corner-signature, #dv-orbit-cursor { animation: none; }
 }
+
+/* Localized playlist revelation */
+@media (hover: hover) and (pointer: fine) {
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+        .title-button:hover:not(:focus-visible),
+        .playlist:hover:not(:focus-visible) {
+            background-image: radial-gradient(circle 48px at var(--dv-light-x, 50%) var(--dv-light-y, 50%), #777777 0%, #484848 25%, #242424 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+    }
+}
+</style>
+
+<style>
+@media (hover: hover) and (pointer: fine) {
+ @supports (background-clip: text) or (-webkit-background-clip: text) {
+  :is(.player-heading,.player-description p,.player-footer a,.password-title,.password-submit,.password-error,.password-close,.confirmation-message,.confirmation-submit):not(:focus-visible) {
+   background-image: radial-gradient(circle 48px at var(--dv-light-x,-100px) var(--dv-light-y,-100px), #999 0%, #777 25%, #555 100%);
+   background-clip: text; -webkit-background-clip: text;
+   color: transparent; -webkit-text-fill-color: transparent;
+  }
+ }
+}
 </style>
 </head>
 
@@ -1190,5 +1216,74 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
 })();
 </script>
 
+
+<script>
+(() => {
+    document.querySelectorAll('.playlist, .title-button').forEach(button => {
+        const illuminate = event => {
+            if (event.pointerType === 'touch') return;
+            const rect = button.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            button.style.setProperty('--dv-light-x', `${(event.clientX - rect.left) / rect.width * 100}%`);
+            button.style.setProperty('--dv-light-y', `${(event.clientY - rect.top) / rect.height * 100}%`);
+        };
+        button.addEventListener('pointerenter', illuminate);
+        button.addEventListener('pointermove', illuminate);
+    });
+})();
+</script>
+
+<script>
+(() => {
+    const logo = document.querySelector('.dv-corner-signature');
+    const fine = matchMedia('(hover: hover) and (pointer: fine)');
+    const light = logo.cloneNode(false);
+    light.alt = '';
+    light.setAttribute('aria-hidden', 'true');
+    light.style.cssText = 'animation:none;opacity:0;filter:brightness(3);transition:opacity .65s ease;pointer-events:none;';
+    logo.after(light);
+    function hide() { light.style.opacity = '0'; }
+    window.addEventListener('pointermove', event => {
+        if (!fine.matches || event.pointerType === 'touch' || document.querySelector('.player-overlay.open,.password-overlay.open,.confirmation-overlay.open')) { hide(); return; }
+        const r = logo.getBoundingClientRect();
+        const x = event.clientX - r.left, y = event.clientY - r.top;
+        if (x < 0 || y < 0 || x > r.width || y > r.height) { hide(); return; }
+        const mask = `radial-gradient(circle 16px at ${x}px ${y}px, black, transparent)`;
+        light.style.maskImage = mask;
+        light.style.webkitMaskImage = mask;
+        light.style.opacity = getComputedStyle(logo).opacity;
+    }, {passive:true});
+    document.documentElement.addEventListener('pointerleave', hide);
+    window.addEventListener('blur', hide);
+    fine.addEventListener('change', hide);
+})();
+</script>
+
+<script>
+(() => {
+ const fine = matchMedia('(hover: hover) and (pointer: fine)');
+ const targets = document.querySelectorAll('.player-heading,.player-description p,.player-footer a,.password-title,.password-submit,.password-error,.password-close,.confirmation-message,.confirmation-submit');
+ const logo = document.querySelector('.chamber-logo');
+ function reset() {
+  targets.forEach(el => { el.style.removeProperty('--dv-light-x'); el.style.removeProperty('--dv-light-y'); });
+  logo.style.removeProperty('filter');
+  logo.style.removeProperty('mask-image'); logo.style.removeProperty('-webkit-mask-image');
+ }
+ window.addEventListener('pointermove', e => {
+  if (!fine.matches || e.pointerType === 'touch') { reset(); return; }
+  targets.forEach(el => {
+   const r = el.getBoundingClientRect();
+   el.style.setProperty('--dv-light-x', `${e.clientX-r.left}px`);
+   el.style.setProperty('--dv-light-y', `${e.clientY-r.top}px`);
+  });
+  const r = logo.getBoundingClientRect();
+  const mask = `radial-gradient(circle 48px at ${e.clientX-r.left}px ${e.clientY-r.top}px, black, rgba(0,0,0,.65) 100%)`;
+  logo.style.maskImage = mask; logo.style.webkitMaskImage = mask;
+ }, {passive:true});
+ window.addEventListener('blur',reset);
+ document.documentElement.addEventListener('pointerleave',reset);
+ fine.addEventListener('change',reset);
+})();
+</script>
 </body>
 </html>
