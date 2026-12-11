@@ -1383,12 +1383,39 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
 </style>
 </body>
     <style>
+<style>
 @media (hover: none) and (pointer: coarse) {
+
+    @keyframes dv-title-mobile-breath {
+        0%, 100% {
+            --dv-title-breath: #353535;
+        }
+        50% {
+            --dv-title-breath: #707070;
+        }
+    }
+
     .title-button,
     .playlist {
-        color: #292929 !important;
-        -webkit-text-fill-color: #292929 !important;
+        background-image: none !important;
+        color: #707070 !important;
+        -webkit-text-fill-color: currentColor !important;
     }
+
+    .title-button[aria-expanded="false"] {
+        color: var(--dv-title-breath) !important;
+        animation: dv-title-mobile-breath 8s
+            cubic-bezier(.45,0,.55,1) infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .title-button[aria-expanded="false"] {
+            animation: none;
+            color: #707070 !important;
+        }
+    }
+}
+</style>
 }
 </style>
 </html>
