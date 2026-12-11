@@ -239,7 +239,7 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
 .player {
     display: block;
     width: 100%;
-    height: 232px;
+    height: 80px;
     border: none;
     border-radius: 0;
 
@@ -266,7 +266,7 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
     margin: 0;
     font-size: 14px;
     line-height: 1.8;
-    font-style: italic;
+    font-style: normal;
 }
 .player-description .player-dedication {
     margin-top: 10px;
@@ -282,7 +282,7 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
     color: #FFFFFF;
     font: inherit;
     font-size: 13px;
-    font-style: italic;
+    font-style: normal;
     text-decoration: none;
 }
 .player-footer a:hover, .player-footer a:focus-visible {
@@ -530,7 +530,7 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
     }
 
     .player {
-        height: 232px;
+        height: 80px;
     }
 
     .password-close {
@@ -769,16 +769,15 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
         <iframe
             class="player"
             id="spotifyPlayer"
-            tabindex="-1"
             src="about:blank"
             width="100%"
-            height="232"
+            height="80"
             frameborder="0"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
             title="Spotify playlist"
         ></iframe>
-        <div class="player-footer"><a id="spotifyOpen" aria-label="Open playlist on Spotify (new tab)" target="_blank" rel="noopener noreferrer">Click to open on Spotify.</a></div>
+        <div class="player-footer"><a id="spotifyOpen" aria-label="Open playlist on Spotify (new tab)" target="_blank" rel="noopener noreferrer">Open on Spotify.</a></div>
 
     </div>
 
@@ -1192,26 +1191,30 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
 
 <style>
 .player-container { max-width: 420px; }
-.player { pointer-events: none; }
-.spotify-link-shield { display: block; position: relative; width: 100%; }
-.spotify-link-shield:focus-visible { outline: 1px solid #777; outline-offset: 3px; }
+.player-embed-wrap { position: relative; width: 100%; }
+.player-embed-wrap .player { pointer-events: none; }
+.player-embed-link { position: absolute; inset: 0; z-index: 5; display: block; }
 </style>
 <script>
 (() => {
     const frame = document.getElementById('spotifyPlayer');
     const footer = document.getElementById('spotifyOpen');
+    const wrap = document.createElement('div');
+    wrap.className = 'player-embed-wrap';
+    frame.before(wrap);
+    wrap.appendChild(frame);
+    frame.tabIndex = -1;
     const shield = document.createElement('a');
-    shield.className = 'spotify-link-shield';
+    shield.className = 'player-embed-link';
     shield.target = '_blank';
     shield.rel = 'noopener noreferrer';
     shield.setAttribute('aria-label', 'Open playlist on Spotify (new tab)');
-    frame.before(shield);
-    shield.appendChild(frame);
-    function sync() {
+    wrap.appendChild(shield);
+    const sync = () => {
         const href = footer.getAttribute('href');
         if (href) shield.setAttribute('href', href);
         else shield.removeAttribute('href');
-    }
+    };
     new MutationObserver(sync).observe(footer, {attributes:true, attributeFilter:['href']});
     sync();
 })();
