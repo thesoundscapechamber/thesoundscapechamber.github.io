@@ -633,7 +633,7 @@ body:has(.title-button:hover) .chamber-logo {
     -webkit-backdrop-filter: blur(.8px) brightness(.95);
     pointer-events: none; transform: translate(-50%, -50%);
     z-index: 2147483647; visibility: hidden;
-    box-shadow: inset 0 0 1px 1px #777, 0 0 3px #7775;
+    box-shadow: inset 0 0 1px 1px #333, 0 0 3px #3335;
 }
 </style>
 </head>
@@ -1135,6 +1135,47 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
     document.documentElement.addEventListener('pointerleave', hide);
     window.addEventListener('blur', hide);
     fine.addEventListener('change', hide);
+})();
+</script>
+
+<script>
+(() => {
+    const frame = document.getElementById('spotifyPlayer');
+    const overlay = document.getElementById('playerOverlay');
+    const lens = document.getElementById('dv-orbit-cursor');
+    const fine = matchMedia('(hover:hover) and (pointer:fine)');
+    const shield = document.createElement('div');
+    shield.setAttribute('aria-hidden', 'true');
+    Object.assign(shield.style, {position:'absolute', background:'transparent', zIndex:'5', display:'none', touchAction:'auto'});
+    const parent = frame.parentElement;
+    if (getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
+    parent.appendChild(shield);
+    let active = false;
+    function sync() {
+        shield.style.left = frame.offsetLeft + 'px';
+        shield.style.top = frame.offsetTop + 'px';
+        shield.style.width = frame.offsetWidth + 'px';
+        shield.style.height = frame.offsetHeight + 'px';
+        shield.style.display = fine.matches && overlay.classList.contains('open') && !active ? 'block' : 'none';
+    }
+    function reset() { active = false; sync(); }
+    shield.addEventListener('click', () => {
+        active = true;
+        sync();
+        lens.style.visibility = 'hidden';
+    });
+    window.addEventListener('pointermove', e => {
+        if (!active) return;
+        const r = frame.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX >= r.right || e.clientY < r.top || e.clientY >= r.bottom) reset();
+        else lens.style.visibility = 'hidden';
+    }, {passive:true});
+    frame.addEventListener('pointerleave', reset);
+    new MutationObserver(reset).observe(overlay, {attributes:true, attributeFilter:['class']});
+    new ResizeObserver(sync).observe(frame);
+    window.addEventListener('resize', sync);
+    fine.addEventListener('change', reset);
+    sync();
 })();
 </script>
 
