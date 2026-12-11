@@ -96,8 +96,8 @@ body {
     will-change: opacity;
 }
 
-body:has(.title-button:hover) .chamber-logo {
-    opacity: 0.55;
+body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
+    opacity: 0.56;
 }
 
 .playlist-list {
@@ -670,6 +670,17 @@ body:has(.title-button:hover) .chamber-logo {
    color: transparent; -webkit-text-fill-color: transparent;
   }
  }
+}
+</style>
+
+<style>
+/* Eclipse preview */
+@media (hover: hover) and (pointer: fine) {
+ .title-button, .playlist { transition: color 1.8s ease, transform 1.4s cubic-bezier(.22,1,.36,1), opacity 2.5s ease; }
+ .title-button:hover, .playlist:hover { letter-spacing: .5px; }
+ body:has(.playlist:hover) .title-button,
+ body:has(.playlist:hover) .playlist:not(:hover),
+ body:has(.title-button:hover) .playlist { opacity: .12; }
 }
 </style>
 </head>
@@ -1283,6 +1294,59 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
  window.addEventListener('blur',reset);
  document.documentElement.addEventListener('pointerleave',reset);
  fine.addEventListener('change',reset);
+})();
+</script>
+<style>
+.dv-mirror-signature {
+ position:fixed; left:67px; bottom:22px; z-index:6;
+ display:flex; align-items:center; gap:13px; height:32px;
+ pointer-events:none; opacity:0; transform:translate3d(-16px,0,0);
+ transition:opacity 5s linear, transform 5s cubic-bezier(.25,.46,.45,.94);
+}
+.dv-mirror-signature.visible { opacity:1; transform:translate3d(0,0,0); }
+.dv-mirror-signature img { width:32px; height:auto; transform:scaleX(-1); filter:brightness(.65); }
+.dv-mirror-signature span { transform:scaleX(-1); color:#242424; font-size:14px; letter-spacing:3px; white-space:nowrap; }
+@media (prefers-reduced-motion:reduce) { .dv-mirror-signature { transition:none; } }
+</style>
+<script>
+(() => {
+ const logo=document.querySelector('.dv-corner-signature');
+ const fine=matchMedia('(hover: hover) and (pointer: fine)');
+ const mirror=document.createElement('div');
+ mirror.className='dv-mirror-signature'; mirror.setAttribute('aria-hidden','true');
+ const img=new Image(); img.src=logo.src; img.alt='';
+ const name=document.createElement('span'); name.textContent='DAMA VELATA';
+ mirror.append(img,name); logo.after(mirror);
+ const hide=()=>mirror.classList.remove('visible');
+ window.addEventListener('pointermove',e=>{
+  const r=logo.getBoundingClientRect();
+  mirror.classList.toggle('visible',fine.matches && e.pointerType!=='touch' && !document.querySelector('.player-overlay.open,.password-overlay.open,.confirmation-overlay.open') && e.clientX>=r.left && e.clientX<=r.right && e.clientY>=r.top && e.clientY<=r.bottom);
+ },{passive:true});
+ window.addEventListener('blur',hide); document.documentElement.addEventListener('pointerleave',hide); fine.addEventListener('change',hide);
+})();
+</script>
+
+<style>
+/* Silence + Moonlight */
+@media (hover:hover) and (pointer:fine) {
+ #dv-orbit-cursor { width:2px; height:2px; background:#777; backdrop-filter:none; -webkit-backdrop-filter:none; }
+ #dv-orbit-cursor::before { content:''; position:absolute; width:230px; height:230px; left:50%; top:50%; transform:translate(-50%,-50%); background:radial-gradient(circle 115px,rgba(255,255,255,.0314),transparent); pointer-events:none; }
+ @supports (background-clip:text) or (-webkit-background-clip:text) {
+  :is(.title-button,.playlist):not(:focus-visible), :is(.title-button,.playlist):hover:not(:focus-visible) { background-image:radial-gradient(circle 115px at var(--dv-light-x,-300px) var(--dv-light-y,-300px),#999 0%,#555 50%,#242424 100%); background-clip:text; -webkit-background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  :is(.player-heading,.player-description p,.player-footer a,.password-title,.password-submit,.password-error,.password-close,.confirmation-message,.confirmation-submit):not(:focus-visible) { background-image:radial-gradient(circle 115px at var(--dv-light-x,-300px) var(--dv-light-y,-300px),#999 0%,#777 50%,#555 100%); }
+ }
+}
+</style>
+<script>
+(()=>{
+ const fine=matchMedia('(hover:hover) and (pointer:fine)');
+ const targets=document.querySelectorAll('.title-button,.playlist');
+ const reset=()=>targets.forEach(el=>{el.style.removeProperty('--dv-light-x');el.style.removeProperty('--dv-light-y');});
+ window.addEventListener('pointermove',e=>{
+  if(!fine.matches||e.pointerType!=='mouse'){reset();return;}
+  targets.forEach(el=>{const r=el.getBoundingClientRect();el.style.setProperty('--dv-light-x',(e.clientX-r.left)+'px');el.style.setProperty('--dv-light-y',(e.clientY-r.top)+'px');});
+ },{passive:true});
+ window.addEventListener('blur',reset);document.documentElement.addEventListener('pointerleave',reset);fine.addEventListener('change',reset);
 })();
 </script>
 </body>
