@@ -1381,41 +1381,86 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
  .title-button[aria-expanded="false"] { animation: none; --dv-title-breath: #303030; }
 }
 </style>
-</body>
-    <style>
 <style>
 @media (hover: none) and (pointer: coarse) {
 
-    @keyframes dv-title-mobile-breath {
+    body > * {
+        display: none !important;
+    }
+
+    html, body {
+        background: #000 !important;
+        overflow: hidden !important;
+    }
+
+    /* Mensagem central — Eclipse */
+    body::after {
+        content: "The Soundscape Chamber is currently available only on desktop.";
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: calc(100% - 60px);
+        max-width: 290px;
+
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.8;
+        text-align: center;
+
+        background: linear-gradient(
+            100deg,
+            #292929 20%,
+            #aaaaaa 49%,
+            #292929 78%
+        );
+
+        background-size: 300% 100%;
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+
+        animation: dv-mobile-eclipse 10s ease-in-out infinite;
+        z-index: 2147483647;
+    }
+
+    /* Assinatura */
+    body::before {
+        content: "© D.V.";
+        position: fixed;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        left: 0;
+        right: 0;
+
+        font-family: inherit;
+        font-size: 12px;
+        text-align: center;
+        color: #404040;
+
+        z-index: 2147483647;
+    }
+
+    /* Movimento da luz */
+    @keyframes dv-mobile-eclipse {
         0%, 100% {
-            --dv-title-breath: #353535;
+            background-position: 100% 0;
         }
         50% {
-            --dv-title-breath: #707070;
+            background-position: 0 0;
         }
-    }
-
-    .title-button,
-    .playlist {
-        background-image: none !important;
-        color: #707070 !important;
-        -webkit-text-fill-color: currentColor !important;
-    }
-
-    .title-button[aria-expanded="false"] {
-        color: var(--dv-title-breath) !important;
-        animation: dv-title-mobile-breath 8s
-            cubic-bezier(.45,0,.55,1) infinite;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .title-button[aria-expanded="false"] {
+        body::after {
             animation: none;
-            color: #707070 !important;
+            background: none;
+            color: #707070;
+            -webkit-text-fill-color: #707070;
         }
     }
 }
-</style>
-}
+</style></body>
+
 </style>
 </html>
