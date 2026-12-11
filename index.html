@@ -145,7 +145,7 @@ body:not(:has(.content.expanded)):has(.title-button:hover) .chamber-logo {
 
     background: none;
     border: none;
-    color: #242424;
+    color: #000000;
 
     font-family: inherit;
     font-size: 14px;
@@ -1342,5 +1342,44 @@ window.addEventListener('mousemove',e=>{if(ready&&mq.matches)worker.postMessage(
  window.addEventListener('blur',reset);document.documentElement.addEventListener('pointerleave',reset);fine.addEventListener('change',reset);
 })();
 </script>
+<style>
+/* Playlist darkness and initial title pulse */
+@media (hover:hover) and (pointer:fine) {
+ @supports (background-clip:text) or (-webkit-background-clip:text) {
+  .title-button[aria-expanded="true"]:not(:focus-visible),
+  .title-button[aria-expanded="true"]:hover:not(:focus-visible),
+  .playlist:not(:focus-visible), .playlist:hover:not(:focus-visible) {
+   background-image: radial-gradient(circle 115px at var(--dv-light-x,-300px) var(--dv-light-y,-300px), #999 0%, #555 50%, #000 100%);
+  }
+ }
+}
+.title-button[aria-expanded="true"] { color: #000000; }
+@property --dv-title-breath {
+ syntax: '<color>';
+ inherits: false;
+ initial-value: #000000;
+}
+@keyframes dv-title-pulse {
+ 0%, 100% { --dv-title-breath: #000000; }
+ 50% { --dv-title-breath: #292929; }
+}
+.title-button[aria-expanded="false"] {
+ color: var(--dv-title-breath, #303030);
+ animation: dv-title-pulse 8s cubic-bezier(.45,0,.55,1) infinite;
+}
+@media (hover:hover) and (pointer:fine) {
+ @supports (background-clip:text) or (-webkit-background-clip:text) {
+  .title-button[aria-expanded="false"]:not(:focus-visible),
+  .title-button[aria-expanded="false"]:hover:not(:focus-visible) {
+   background-image: radial-gradient(circle 115px at var(--dv-light-x,-300px) var(--dv-light-y,-300px), #999 0%, #555 50%, var(--dv-title-breath, #303030) 100%);
+   color: transparent;
+   -webkit-text-fill-color: transparent;
+  }
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ .title-button[aria-expanded="false"] { animation: none; --dv-title-breath: #303030; }
+}
+</style>
 </body>
 </html>
